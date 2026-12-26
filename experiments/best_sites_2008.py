@@ -38,13 +38,12 @@ def main():
     far = load_far()
     print("Best cells on the Shackleton rim: light | storage hours at ratio 4, 1, 0.25")
     print("  paper                         0.57 |  227   87   61")
-    for name, tile, reach in (("Shackleton rim", "site04_5m.tif", 4_000),):
-        near = load_geotiff(tile).coarsened(8)
-        points = cells_near(near, *to_map(-89.75, 205.56), 1_500)
-        got = evaluate(points, [(near, reach), (load_mid(), 100_000), (far, 450_000)], suns)
-        for label, i in (("least storage, fast", np.argmin(got[:, 3])), ("most light", np.argmax(got[:, 0]))):
-            lat, lon = to_latlon(*points[i])
-            print(f"  ours, {label:<20}    {got[i, 0]:.2f} | " + " ".join(f"{v:4.0f}" for v in got[i, 1:]) + f"   at {lat:.2f}, {lon:.1f}E")
+    near = load_geotiff("site04_5m.tif").coarsened(8)
+    points = cells_near(near, *to_map(-89.75, 205.56), 1_500)
+    got = evaluate(points, [(near, 4_000), (load_mid(), 100_000), (far, 450_000)], suns)
+    for label, i in (("least storage, fast", np.argmin(got[:, 3])), ("most light", np.argmax(got[:, 0]))):
+        lat, lon = to_latlon(*points[i])
+        print(f"  ours, {label:<20}    {got[i, 0]:.2f} | " + " ".join(f"{v:4.0f}" for v in got[i, 1:]) + f"   at {lat:.2f}, {lon:.1f}E")
     coarse = load_center().coarsened(10)
     points = cells_near(coarse, 0, 0, 60_000)
     got = evaluate(points, [(coarse, 90_000), (far.coarsened(3), 450_000)], suns)
