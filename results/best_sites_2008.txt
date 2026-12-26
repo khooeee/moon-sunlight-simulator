@@ -1,0 +1,8 @@
+Best cells on the Shackleton rim: light | storage hours at ratio 4, 1, 0.25
+  paper                         0.57 |  227   87   61
+  ours, least storage, fast     0.38 |  422  315  146   at -89.72, 200.3E
+  ours, most light              0.45 |  366  259  256   at -89.79, 204.1E
+
+600 m cells within 2 degrees of the pole (n=31428); the paper's region was wider, about 120,000 cells
+  light over 50/60/70/80%:   ours 36 2 0 0 | paper 635 67 1 0
+  fast storage under 88/177 h: ours 1 9 | paper 3 30

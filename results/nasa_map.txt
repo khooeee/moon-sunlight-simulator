@@ -1,0 +1,4 @@
+random     n=1000 average share of the disk    correlation 0.992  mean gap -0.019  typical gap 0.018  95% within 0.044
+random     n=1000 share of time any Sun shows  correlation 0.995  mean gap -0.002  typical gap 0.003  95% within 0.025
+brightest  n=500 average share of the disk    correlation 0.595  mean gap -0.053  typical gap 0.051  95% within 0.120
+brightest  n=500 share of time any Sun shows  correlation 0.646  mean gap -0.008  typical gap 0.017  95% within 0.081
