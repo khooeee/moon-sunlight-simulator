@@ -11,7 +11,7 @@ uv run python -m moonlight --lat -89.78 --lon 203.8 --height 10 --load-kw 5
 ## See it on a map
 
 ```bash
-uv run python -m moonlight.page     # about a minute; writes build/moon-sunlight-simulator.html
+uv run python -m moonlight.page     # needs Node.js, takes about two minutes; writes build/moon-sunlight-simulator.html
 open build/moon-sunlight-simulator.html
 ```
 
@@ -25,6 +25,15 @@ Shows everywhere a solar rover can go from a spot and still get back to sunlight
 - It tracks how shadows move during the trip, using 250 m cells and hourly sunlight.
 - Defaults follow NASA's VIPER rover: 5.4 kWh battery, 450 W solar, 10 cm/s, slopes up to 15 degrees. Power use (220 W driving, 80 W parked) follows a University of Toronto study. VIPER was planned to average about 1 cm/s with stops, which cuts the range a lot.
 - It leaves out hills costing extra power, wheel slip, cold, boulders and radio contact with Earth. A cell counts as lit or dark as a whole, from its centre.
+
+### Best starting spots
+
+Colours the map by how much ground that never gets sun a slow rover could visit from each place, and marks the three best. That ground is where ice is most likely, though reaching it doesn't mean ice is there.
+
+- Each score is an average over 40 departure dates, 9 days apart through the year. A trip lasts 7 days at 1 cm/s, the average pace planned for VIPER, and must end in sunlight.
+- The three spots are close, so their order is not certain. Scoring only every other date finds the same three places, to within 1 km.
+- The map stops 25 km from the pole each way, so spots within about 6 km of its edge may score too low. The first spot is one of them.
+- It has the same limits as Rover range. It is a way to compare places, not a landing-site study.
 
 This is a known kind of problem, not a new one. Earlier work includes Otten et al. 2015 (Carnegie Mellon) on routes that follow the sunlight, and Lamarre et al. 2023 and 2024 (Toronto), who also plan for breakdowns.
 

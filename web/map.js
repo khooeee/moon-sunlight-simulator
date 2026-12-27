@@ -1,4 +1,4 @@
-// The Moon map: terrain picture with the light at one hour, the whole year's sunlight, or a rover's range on top.
+// The Moon map: terrain picture with the light at one hour, the whole year's sunlight, a rover's range, or its best starts on top.
 const MoonMap = (() => {
   // One blue ramp, dark for little sunlight and pale for a lot, so bright spots stand out on dark ground.
   const RAMP = ["#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
@@ -39,6 +39,10 @@ const MoonMap = (() => {
     function paintRange({ range, lit }) {
       for (let i = 0; i < size * size; i++) px.set(!range || range.first[i] < 0 ? [0, 0, 0, 120] : lit[i] ? [51, 140, 237, 120] : [0, 168, 136, 170], 4 * i);
     }
+    // Paler blue: more never-sunlit ground within reach. Green: that ground itself.
+    function paintStarts({ area, top, lit }) {
+      for (let i = 0; i < size * size; i++) px.set(!lit[i] ? [0, 168, 136, 110] : area[i] ? [...rampColor(area[i] / top), 200] : [0, 0, 0, 120], 4 * i);
+    }
     function drawTrip({ out, back }) {
       const u = canvas.width / 700;
       const line = (steps, dash, width, color) => {
@@ -69,25 +73,29 @@ const MoonMap = (() => {
       dot(mid + (sy / n) * r, mid - (sx / n) * r, 10, "#fff6df", "#191919", "Sun");
     }
 
-    function draw({ mode, hour, spot, rover }) {
-      if (mode === "year") paintYear(); else if (mode === "rover") paintRange(rover); else paintLight(hour);
+    function draw({ mode, hour, spot, rover, starts }) {
+      if (mode === "year") paintYear(); else if (mode === "rover") paintRange(rover); else if (mode === "starts") paintStarts(starts); else paintLight(hour);
       lctx.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(relief, 0, 0, canvas.width, canvas.height);
       ctx.drawImage(layer, 0, 0, canvas.width, canvas.height);
       if (mode === "light") drawSun(hour);
       if (mode === "rover" && rover.trip) drawTrip(rover.trip);
+      if (mode === "starts") starts.spots.forEach((cell, n) => dot(...toPixel(...centre(cell)), 4, "#fff", "#191919", String(n + 1)));
       dot(...toPixel(spot.x, spot.y), 6, "#e76624", "#fff", spot.name);
     }
 
+    const clampCell = (v) => Math.min(Math.max(Math.floor(v), 0), size - 1);
     function cellAt(event) {
       const box = canvas.getBoundingClientRect();
-      const clampCell = (v) => Math.min(Math.max(Math.floor(v * size), 0), size - 1);
-      const col = clampCell((event.clientX - box.left) / box.width), row = clampCell((event.clientY - box.top) / box.height);
-      const i = row * size + col, [x, y] = centre(i);
-      return { cell: i, x, y, horizon: horizons, offset: i * nAz, nAz, yearly: yearly[i] / 255, detail: "60 m" };
+      return clampCell(((event.clientY - box.top) / box.height) * size) * size + clampCell(((event.clientX - box.left) / box.width) * size);
     }
-    return { draw, cellAt };
+    const cellOf = ({ x, y }) => clampCell(size / 2 - y / step) * size + clampCell(x / step + size / 2);
+    function spotAt(i) {
+      const [x, y] = centre(i);
+      return { x, y, horizon: horizons, offset: i * nAz, nAz, detail: "60 m" };
+    }
+    return { draw, cellAt, cellOf, spotAt };
   }
   return { create, RAMP };
 })();

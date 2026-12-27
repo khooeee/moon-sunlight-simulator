@@ -26,7 +26,8 @@ const Rover = (() => {
 
   const stepHours = (stepMetres, speed) => stepMetres / speed / 2 / 3600;
 
-  function* plan({ size, stepMetres, open, frames, start, speed, battery, hours }) {
+  // Step 1. The least battery that is enough in each cell at each step, whatever the start.
+  function* survey({ size, stepMetres, open, frames, speed, battery, hours }) {
     const n = size * size, dt = stepHours(stepMetres, speed), last = Math.floor(hours / dt), reserve = RESERVE * battery;
     const drive = drivingPower(speed) * dt, parked = PARKED * dt, unit = battery / 254;
     const cells = [], near = new Int32Array(8 * n).fill(-1);
@@ -44,7 +45,7 @@ const Rover = (() => {
         const g = new Float32Array(n), a = Math.floor(k * dt), b = Math.max(Math.ceil((k + 1) * dt - 1e-9), a + 1), w = (SOLAR * dt) / 255 / (b - a);
         for (let h = a; h < b; h++) { const f = frames[Math.min(h, frames.length - 1)]; for (const i of cells) g[i] += w * f[i]; }
         gains.set(k, g);
-        for (const old of gains.keys()) if (Math.abs(old - k) > 4) gains.delete(old);
+        if (last > 100) for (const old of gains.keys()) if (Math.abs(old - k) > 4) gains.delete(old); // save memory on long, fast trips
       }
       return gains.get(k);
     }
@@ -69,30 +70,53 @@ const Rover = (() => {
         }
       }
       for (const i of cells) need[k][i] = now[i] === Infinity ? NEVER : Math.min(Math.ceil(now[i] / unit - 1e-4), 254);
-      if (k % 8 === 0) yield 0.5 * (1 - k / last);
+      if (k % 8 === 0) yield 1 - k / last;
     }
-    if (!open[start]) return { problem: "steep" };
-    if (need[0][start] === NEVER) return { problem: "dark" };
+    const scratch = { level: Array.from({ length: 4 }, () => new Float32Array(n).fill(-1)), lists: [[], [], [], []], seen: new Int32Array(n), run: 0 };
+    return { size, n, open, near, gain, moveNet, need, unit, battery, parked, dt, last, scratch };
+  }
 
+  function problemAt({ open, need }, start) {
+    return !open[start] ? "steep" : need[0][start] === NEVER ? "dark" : null;
+  }
+
+  // Step 2. Calls visit(cell, step, battery) once for each cell the rover can visit from `start`, at its earliest arrival.
+  // `how`, if given, records the move that led to each state.
+  function explore({ near, gain, moveNet, need, unit, battery, parked, last, scratch }, start, visit, how) {
+    const { level, lists, seen } = scratch, run = ++scratch.run;
+    const push = (k, j, e, action) => {
+      if (k > last || need[k][j] === NEVER) return;
+      e = Math.min(e, battery);
+      const slot = level[k % 4];
+      if (e < need[k][j] * unit - 1e-6 || e <= slot[j]) return;
+      if (slot[j] < 0) lists[k % 4].push(j);
+      slot[j] = e;
+      if (how) how[k][j] = action;
+    };
+    push(0, start, battery, 1);
+    for (let k = 0; k <= last; k++) {
+      const now = level[k % 4], list = lists[k % 4];
+      if (!list.length) continue;
+      const g0 = gain(k), g1 = gain(k + 1), g2 = gain(k + 2);
+      for (const i of list) {
+        const e = now[i];
+        if (seen[i] !== run) { seen[i] = run; visit(i, k, e); }
+        push(k + 1, i, e + g0[i] - parked, 1);
+        for (let d = 0; d < 8; d++) { const j = near[8 * i + d]; if (j >= 0) push(k + (d < 4 ? 2 : 3), j, e + moveNet(g0, g1, g2, i, j, d), 2 + d); }
+      }
+      for (const i of list) now[i] = -1;
+      list.length = 0;
+    }
+  }
+
+  // Everywhere one rover can go from `start`, with the trip to each place.
+  function* plan({ start, ...settings }) {
+    const world = yield* survey(settings), problem = problemAt(world, start);
+    if (problem) return { problem };
+    const { size, n, near, gain, moveNet, need, unit, battery, parked, dt, last } = world;
     const how = Array.from({ length: last + 1 }, () => new Uint8Array(n)); // 0 not reached, 1 waited, 2 + d moved
     const first = new Int32Array(n).fill(-1), charge = new Float32Array(n);
-    const level = Array.from({ length: 4 }, () => new Float32Array(n).fill(-1));
-    level[0][start] = battery; how[0][start] = 1;
-    const push = (k, j, e, action) => {
-      e = Math.min(e, battery);
-      if (k <= last && need[k][j] !== NEVER && e >= need[k][j] * unit - 1e-6 && e > level[k % 4][j]) { level[k % 4][j] = e; how[k][j] = action; }
-    };
-    for (let k = 0; k <= last; k++) {
-      const now = level[k % 4], [g0, g1, g2] = [gain(k), gain(k + 1), gain(k + 2)];
-      for (const i of cells) {
-        if (now[i] < 0) continue;
-        if (first[i] < 0) { first[i] = k; charge[i] = now[i]; }
-        push(k + 1, i, now[i] + g0[i] - parked, 1);
-        for (let d = 0; d < 8; d++) { const j = near[8 * i + d]; if (j >= 0) push(k + (d < 4 ? 2 : 3), j, now[i] + moveNet(g0, g1, g2, i, j, d), 2 + d); }
-      }
-      now.fill(-1);
-      if (k % 8 === 0) yield 0.5 + (0.5 * k) / last;
-    }
+    explore(world, start, (i, k, e) => { first[i] = k; charge[i] = e; }, how);
 
     // The trip to one cell: the way there, then the safest way on until the rover is back in sunlight.
     function route(target) {
@@ -117,6 +141,6 @@ const Rover = (() => {
     }
     return { first, charge, route, dt, last, start };
   }
-  return { MAX_SLOPE, RESERVE, SOLAR, PARKED, drivingPower, stepHours, lightFrames, plan };
+  return { MAX_SLOPE, RESERVE, SOLAR, PARKED, drivingPower, stepHours, lightFrames, survey, problemAt, explore, plan };
 })();
 if (typeof module !== "undefined") module.exports = Rover;

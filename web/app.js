@@ -20,12 +20,22 @@
 
   const state = { mode: "light", hour: 0, spot: spots[0], fraction: null, dark: null, playing: false };
   let moveYear, moveSky;
-  const stamp = (h) => { const d = new Date(start + h * 3600e3); return `${d.getUTCDate()} ${Charts.MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, "0")}:00 UTC`; };
+  const date = (h) => { const d = new Date(start + h * 3600e3); return `${d.getUTCDate()} ${Charts.MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const stamp = (h) => `${date(h)}, ${String(new Date(start + h * 3600e3).getUTCHours()).padStart(2, "0")}:00 UTC`;
+  const lit = bytes(raw.rover.lit);
   const rover = RoverPanel.create({
-    size: raw.size, step: raw.step, suns, stamp, redraw: () => draw(),
-    rover: { nAz: raw.rover.nAz, horizons: roverHorizons, slopes: bytes(raw.rover.slopes), lit: bytes(raw.rover.lit) },
+    size: raw.size, step: raw.step, suns, stamp, cellOf: map.cellOf, redraw: () => draw(),
+    rover: { nAz: raw.rover.nAz, horizons: roverHorizons, slopes: bytes(raw.rover.slopes), lit },
   });
-  const draw = () => map.draw({ ...state, rover: rover.layer() });
+  const starts = StartsPanel.create({
+    best: { ...raw.best, area: floats(raw.best.area), reached: bytes(raw.best.reached), when: bytes(raw.best.when) },
+    lit, date, cellOf: map.cellOf, spotAt: map.spotAt, choose: (spot) => choose(spot),
+    seeTrip(hour, { speed, battery, days }) {
+      $("rover-speed").value = speed * 100; $("rover-battery").value = battery / 1000; $("rover-days").value = days;
+      setMode("rover"); setHour(hour);
+    },
+  });
+  const draw = () => map.draw({ ...state, rover: rover.layer(), starts: starts.layer });
   const percent = (v) => `${Math.round(100 * v)}%`;
 
   function showHour() {
@@ -62,11 +72,11 @@
     for (const b of $("spots").children) b.setAttribute("aria-pressed", b.textContent === s.name);
     moveYear = Charts.year($("year"), $("tip"), { ...state, start, onPick: setHour });
     moveSky = Charts.skyline($("sky"), { spot: s, suns, hour: state.hour });
-    showBattery(); showMonths(); showHour(); replan();
+    starts.update(s); showBattery(); showMonths(); showHour(); replan();
   }
   function setMode(mode) {
     state.mode = mode;
-    for (const m of ["light", "year", "rover"]) {
+    for (const m of ["light", "year", "rover", "starts"]) {
       $(`mode-${m}`).setAttribute("aria-pressed", m === mode);
       $(`key-${m}`).hidden = m !== mode;
     }
@@ -88,14 +98,15 @@
     const b = $("spots").appendChild(document.createElement("button"));
     b.textContent = s.name; b.onclick = () => choose(s);
   }
-  $("key-ramp").style.background = `linear-gradient(90deg, ${MoonMap.RAMP.join(",")})`;
+  for (const ramp of document.querySelectorAll(".ramp")) ramp.style.background = `linear-gradient(90deg, ${MoonMap.RAMP.join(",")})`;
   $("time").max = hours - 1;
   $("time").oninput = (e) => { play(false); setHour(Number(e.target.value)); };
-  $("map").onclick = (e) => choose(map.cellAt(e));
+  $("map").onclick = (e) => choose(map.spotAt(map.cellAt(e)));
   $("mode-light").onclick = () => setMode("light");
   $("mode-year").onclick = () => { play(false); setMode("year"); };
   $("mode-rover").onclick = () => { play(false); setMode("rover"); };
-  $("map").onpointermove = (e) => { if (state.mode === "rover") rover.hover(map.cellAt(e).cell); };
+  $("mode-starts").onclick = () => { play(false); setMode("starts"); };
+  $("map").onpointermove = (e) => { if (state.mode === "rover") rover.hover(map.cellAt(e)); };
   $("map").onpointerleave = () => { if (state.mode === "rover") rover.hover(null); };
   for (const id of ["rover-speed", "rover-battery", "rover-days"]) $(id).oninput = replan;
   $("play").onclick = () => play(!state.playing);
