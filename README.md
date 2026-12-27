@@ -64,3 +64,7 @@ Outputs are in `results/`. Rerun one with `uv run python experiments/<name>.py`.
 - Rover figures: [VIPER briefing 2025](https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/documents/2025-02-13_VIPER_Updated_Technical_Briefing_Presentation-Shared.pdf), [VIPER planning 2022](https://ntrs.nasa.gov/citations/20220008301), [Lamarre et al. 2023](https://arxiv.org/abs/2307.16786)
 - Rover planning: [Otten et al. 2015](https://www.ri.cmu.edu/app/uploads/2018/01/ICRA2015_Otten_3109.pdf), [Lamarre et al. 2024](https://arxiv.org/abs/2401.08558)
 - [Wide-area LOLA terrain](https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/) and [JPL/NAIF orbit files](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/)
+
+## License
+
+[MIT](LICENSE). The NASA, MIT and JPL data that `get_data.sh` downloads is not part of this repo and keeps its own terms.
