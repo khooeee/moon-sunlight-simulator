@@ -2,6 +2,8 @@
 
 Pick a spot near the Moon's south pole. See how much sunlight it gets, how long its worst darkness lasts, and how much battery a base there needs.
 
+**[Try the map in your browser](https://khooeee.github.io/moon-sunlight-simulator/)** (about 8 MB to load)
+
 ![The map page: sunlight and shadow around the Moon's south pole on 21 January 2027, with a year of sunlight and the skyline at Shackleton's rim](docs/screenshot.png)
 
 ```bash
@@ -17,7 +19,7 @@ uv run python -m moonlight.page     # needs Node.js, takes about two minutes; wr
 open build/moon-sunlight-simulator.html
 ```
 
-The page plays the light moving across the 50 km around the pole through one year. Click a spot to see its sunlight, longest darkness, battery size and skyline. It is one file, about 11 MB, and works offline. Use `--year` and `--height` to change the year and panel height.
+The page plays the light moving across the 50 km around the pole through one year. Click a spot to see its sunlight, longest darkness, battery size and skyline. It is one file, about 11 MB, and works offline. `./publish.sh` replaces the online copy with it. Use `--year` and `--height` to change the year and panel height.
 
 ### Rover range
 
