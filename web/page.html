@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Moon sunlight simulator</title><style>{{CSS}}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Moon sunlight simulator</title><meta name="description" content="A map of sunlight and shadow around the Moon's south pole, hour by hour through {{YEAR}}, with battery sizes and how far a solar rover can go."><style>{{CSS}}</style></head>
 <body>
 <header>
   <h1>Sunlight at the Moon's south pole</h1>
@@ -52,6 +52,7 @@
     <p class="quiet">Batteries ignore energy losses, so real ones must be bigger. Clicked spots use 60 m terrain, which misses small bumps.</p>
   </section>
 </main>
+<footer class="quiet">Made from NASA terrain and orbit data. <a href="https://github.com/khooeee/moon-sunlight-simulator">How it works, its limits and the code</a></footer>
 <script id="data" type="application/json">{{DATA}}</script>
 <script>{{JS}}</script>
 </body>
