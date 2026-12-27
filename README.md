@@ -1,4 +1,4 @@
-# Moon sunlight
+# Moon sunlight simulator
 
 Pick a spot near the Moon's south pole. See how much sunlight it gets, how long its worst darkness lasts, and how much battery a base there needs.
 
@@ -11,8 +11,8 @@ uv run python -m moonlight --lat -89.78 --lon 203.8 --height 10 --load-kw 5
 ## See it on a map
 
 ```bash
-uv run python -m moonlight.page     # about a minute; writes build/moon-sunlight.html
-open build/moon-sunlight.html
+uv run python -m moonlight.page     # about a minute; writes build/moon-sunlight-simulator.html
+open build/moon-sunlight-simulator.html
 ```
 
 The page plays the light moving across the 50 km around the pole through one year. Click a spot to see its sunlight, longest darkness, battery size and skyline. It is one file, about 11 MB, and works offline. Use `--year` and `--height` to change the year and panel height.

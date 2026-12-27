@@ -69,10 +69,10 @@ def build(region: Region, rover: Region, suns: np.ndarray, year: int, height: fl
 
 
 def main():
-    p = argparse.ArgumentParser(prog="moonlight.page", description="Build the Moon sunlight map page.")
+    p = argparse.ArgumentParser(prog="moonlight.page", description="Build the Moon sunlight simulator page.")
     p.add_argument("--year", type=int, default=2027)
     p.add_argument("--height", type=float, default=10, help="solar panel height above ground, metres")
-    p.add_argument("--out", type=Path, default=ROOT / "build" / "moon-sunlight.html")
+    p.add_argument("--out", type=Path, default=ROOT / "build" / "moon-sunlight-simulator.html")
     a = p.parse_args()
     suns = sun_positions(f"{a.year}-01-01", f"{a.year + 1}-01-01")
     page = build(compute_region(suns, a.height), compute_region(suns, ROVER_HEIGHT, n_az=360), suns, a.year, a.height)

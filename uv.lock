@@ -104,7 +104,7 @@ wheels = [
 ]
 
 [[package]]
-name = "moon-sunlight"
+name = "moon-sunlight-simulator"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

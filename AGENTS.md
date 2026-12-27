@@ -1,4 +1,4 @@
-# Moon sunlight
+# Moon sunlight simulator
 
 Check command: `uv run pytest` (needs no downloaded data).
 

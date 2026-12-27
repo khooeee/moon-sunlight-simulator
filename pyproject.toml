@@ -1,5 +1,5 @@
 [project]
-name = "moon-sunlight"
+name = "moon-sunlight-simulator"
 version = "0.1.0"
 description = "When does a spot near the Moon's south pole get sunlight, and how much battery does it need?"
 requires-python = ">=3.12"
