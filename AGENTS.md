@@ -11,7 +11,7 @@ Check command: `uv run pytest` (needs no downloaded data).
 - `moonlight/sun.py`, `illumination.py`: Sun position; share of its disk showing
 - `moonlight/storage.py`: battery size and longest darkness
 - `moonlight/page.py`, `region.py`, `relief.py`, `slope.py`: build the map page; horizons for every map cell; shaded terrain picture; steepness
-- `moonlight/starts.py`: scores every cell as a rover starting spot by running `web/starts-build.js` in Node.js during the page build; `web/starts-panel.js` shows the result
+- `moonlight/starts.py`, `top_spots.py`: score every cell as a rover starting spot by running `web/starts-build.js` in Node.js during the page build; pick the best ones that don't depend on the dates tried; `web/starts-panel.js` shows the result
 - `web/`: the page itself. `sim.js` repeats the Python sunlight model, so change both together (`tests/test_page_model.py` compares them; needs Node.js). `rover.js` works out the rover range and `rover-panel.js` shows it; `tests/test_rover.py` checks it against trying every trip
 - `experiments/`: comparisons with published results; each writes to stdout, saved in `results/`
 
