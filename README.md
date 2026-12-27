@@ -2,6 +2,8 @@
 
 Pick a spot near the Moon's south pole. See how much sunlight it gets, how long its worst darkness lasts, and how much battery a base there needs.
 
+![The map page: sunlight and shadow around the Moon's south pole on 21 January 2027, with a year of sunlight and the skyline at Shackleton's rim](docs/screenshot.png)
+
 ```bash
 uv sync
 ./get_data.sh      # about 700 MB from NASA and MIT
