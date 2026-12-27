@@ -12,13 +12,15 @@ from .horizon import horizon
 from .layers import layers_for
 from .region import Region, compute_region
 from .relief import relief_png
+from .slope import cell_slopes
 from .sun import sun_positions
 from .terrain import load_center
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = np.pi / 60  # horizons are stored from -3 to 3 degrees; the Sun never leaves that band here
 SPOTS = {"Shackleton rim": (-89.78, 203.8), "Ridge next to it": (-89.45, 222.7), "Shackleton crater floor": (-89.67, 129.8)}
-SCRIPTS = ["sim.js", "map.js", "charts.js", "app.js"]
+SCRIPTS = ["sim.js", "map.js", "charts.js", "rover.js", "rover-panel.js", "app.js"]
+ROVER_HEIGHT = 2.0  # metres to the middle of the rover's solar panels
 
 
 def b64(data) -> str:
@@ -42,12 +44,19 @@ def spot(name: str, lat: float, lon: float, height: float) -> dict:
     return {"name": name, "x": x / 1000, "y": y / 1000, "nAz": len(h), "detail": f"{layers[0][0].step:g} m", "horizon": b64(to_units(h).astype("<f4"))}
 
 
-def build(region: Region, suns: np.ndarray, year: int, height: float) -> str:
+def rover_data(region: Region, slopes: np.ndarray) -> dict:
+    return {"nAz": region.horizons.shape[1], "horizons": pack_horizons(region.horizons), "lit": b64((region.yearly > 0).astype(np.uint8)),
+            "slopes": b64(np.clip(np.ceil(slopes * 8), 0, 255).astype(np.uint8))}
+
+
+def build(region: Region, rover: Region, suns: np.ndarray, year: int, height: float) -> str:
     half = region.size * region.step / 2
+    ground = load_center()
     data = {
         "start": f"{year}-01-01T00:00:00Z", "size": region.size, "step": region.step / 1000, "nAz": region.horizons.shape[1],
         "horizons": pack_horizons(region.horizons), "yearly": b64(np.round(region.yearly * 255).astype(np.uint8)),
-        "suns": b64(suns.astype("<f4")), "relief": b64(relief_png(load_center(), half)),
+        "suns": b64(suns.astype("<f4")), "relief": b64(relief_png(ground, half)),
+        "rover": rover_data(rover, cell_slopes(ground, rover.size, rover.step)),
         "spots": [spot(name, *place, height) for name, place in SPOTS.items()],
     }
     web = ROOT / "web"
@@ -66,7 +75,7 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "build" / "moon-sunlight.html")
     a = p.parse_args()
     suns = sun_positions(f"{a.year}-01-01", f"{a.year + 1}-01-01")
-    page = build(compute_region(suns, a.height), suns, a.year, a.height)
+    page = build(compute_region(suns, a.height), compute_region(suns, ROVER_HEIGHT, n_az=360), suns, a.year, a.height)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(page)
     print(f"{a.out} ({len(page) / 1e6:.1f} MB)")

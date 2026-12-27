@@ -1,4 +1,4 @@
-// The Moon map: terrain picture with either the light at one hour or the whole year's sunlight on top.
+// The Moon map: terrain picture with the light at one hour, the whole year's sunlight, or a rover's range on top.
 const MoonMap = (() => {
   // One blue ramp, dark for little sunlight and pale for a lot, so bright spots stand out on dark ground.
   const RAMP = ["#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
@@ -35,6 +35,20 @@ const MoonMap = (() => {
       for (let i = 0; i < size * size; i++) px.set([...rampColor(yearly[i] / 255), 190], 4 * i);
     }
 
+    // Blue: the rover can go there and back. Green: the same, on ground that never gets sun. Everything else is dimmed.
+    function paintRange({ range, lit }) {
+      for (let i = 0; i < size * size; i++) px.set(!range || range.first[i] < 0 ? [0, 0, 0, 120] : lit[i] ? [51, 140, 237, 120] : [0, 168, 136, 170], 4 * i);
+    }
+    function drawTrip({ out, back }) {
+      const u = canvas.width / 700;
+      const line = (steps, dash, width, color) => {
+        ctx.beginPath(); steps.forEach(({ i }, n) => ctx[n ? "lineTo" : "moveTo"](...toPixel(...centre(i))));
+        ctx.setLineDash(dash.map((d) => d * u)); ctx.lineWidth = width * u; ctx.strokeStyle = color; ctx.lineJoin = "round"; ctx.stroke(); ctx.setLineDash([]);
+      };
+      for (const [width, color] of [[5, "rgba(0,0,0,.6)"], [2, "#fff"]]) { line(out, [], width, color); line(back, [6, 4], width, color); }
+      dot(...toPixel(...centre(back[0].i)), 5, "#fff", "#191919", "Turning point");
+    }
+
     function dot(cx, cy, radius, color, ring, label) {
       const u = canvas.width / 700;
       ctx.beginPath(); ctx.arc(cx, cy, radius * u, 0, 2 * Math.PI);
@@ -55,13 +69,14 @@ const MoonMap = (() => {
       dot(mid + (sy / n) * r, mid - (sx / n) * r, 10, "#fff6df", "#191919", "Sun");
     }
 
-    function draw({ mode, hour, spot }) {
-      if (mode === "year") paintYear(); else paintLight(hour);
+    function draw({ mode, hour, spot, rover }) {
+      if (mode === "year") paintYear(); else if (mode === "rover") paintRange(rover); else paintLight(hour);
       lctx.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(relief, 0, 0, canvas.width, canvas.height);
       ctx.drawImage(layer, 0, 0, canvas.width, canvas.height);
       if (mode === "light") drawSun(hour);
+      if (mode === "rover" && rover.trip) drawTrip(rover.trip);
       dot(...toPixel(spot.x, spot.y), 6, "#e76624", "#fff", spot.name);
     }
 
@@ -70,7 +85,7 @@ const MoonMap = (() => {
       const clampCell = (v) => Math.min(Math.max(Math.floor(v * size), 0), size - 1);
       const col = clampCell((event.clientX - box.left) / box.width), row = clampCell((event.clientY - box.top) / box.height);
       const i = row * size + col, [x, y] = centre(i);
-      return { x, y, horizon: horizons, offset: i * nAz, nAz, yearly: yearly[i] / 255, detail: "60 m" };
+      return { cell: i, x, y, horizon: horizons, offset: i * nAz, nAz, yearly: yearly[i] / 255, detail: "60 m" };
     }
     return { draw, cellAt };
   }

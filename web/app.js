@@ -5,32 +5,38 @@
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const floats = (b64) => new Float32Array(bytes(b64).buffer);
 
-  async function unpackHorizons() {
-    const stream = new Blob([bytes(raw.horizons)]).stream().pipeThrough(new DecompressionStream("deflate"));
+  async function unpackHorizons({ horizons, nAz }) {
+    const stream = new Blob([bytes(horizons)]).stream().pipeThrough(new DecompressionStream("deflate"));
     const out = new Uint8Array(await new Response(stream).arrayBuffer());
-    for (let i = 0; i < out.length; i++) if (i % raw.nAz) out[i] += out[i - 1]; // stored as differences
+    for (let i = 0; i < out.length; i++) if (i % nAz) out[i] += out[i - 1]; // stored as differences
     return out;
   }
   const relief = new Image();
   relief.src = "data:image/png;base64," + raw.relief;
-  const [horizons] = await Promise.all([unpackHorizons(), relief.decode()]);
+  const [horizons, roverHorizons] = await Promise.all([unpackHorizons(raw), unpackHorizons(raw.rover), relief.decode()]);
   const suns = floats(raw.suns), start = Date.parse(raw.start), hours = suns.length / 3;
   const map = MoonMap.create($("map"), { ...raw, horizons, yearly: bytes(raw.yearly), suns, relief });
   const spots = raw.spots.map((s) => ({ ...s, horizon: floats(s.horizon), offset: 0 }));
 
   const state = { mode: "light", hour: 0, spot: spots[0], fraction: null, dark: null, playing: false };
   let moveYear, moveSky;
-  const percent = (v) => `${Math.round(100 * v)}%`;
   const stamp = (h) => { const d = new Date(start + h * 3600e3); return `${d.getUTCDate()} ${Charts.MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, "0")}:00 UTC`; };
+  const rover = RoverPanel.create({
+    size: raw.size, step: raw.step, suns, stamp, redraw: () => draw(),
+    rover: { nAz: raw.rover.nAz, horizons: roverHorizons, slopes: bytes(raw.rover.slopes), lit: bytes(raw.rover.lit) },
+  });
+  const draw = () => map.draw({ ...state, rover: rover.layer() });
+  const percent = (v) => `${Math.round(100 * v)}%`;
 
   function showHour() {
     $("when").textContent = stamp(state.hour);
     $("time").value = state.hour;
     $("sun-now").textContent = `${percent(state.fraction[state.hour])} of the Sun is showing`;
     moveYear(state.hour); moveSky(state.hour);
-    map.draw(state);
+    draw();
   }
-  function setHour(h) { state.hour = Math.min(Math.max(h, 0), hours - 1); showHour(); }
+  function replan() { if (state.mode === "rover") rover.update(state.spot, state.hour); }
+  function setHour(h) { state.hour = Math.min(Math.max(h, 0), hours - 1); showHour(); replan(); }
 
   function showBattery() {
     const load = Math.max(Number($("load").value) || 0, 0), kwh = (ratio) => Math.round(Sim.storageHours(state.fraction, ratio) * load).toLocaleString();
@@ -56,13 +62,15 @@
     for (const b of $("spots").children) b.setAttribute("aria-pressed", b.textContent === s.name);
     moveYear = Charts.year($("year"), $("tip"), { ...state, start, onPick: setHour });
     moveSky = Charts.skyline($("sky"), { spot: s, suns, hour: state.hour });
-    showBattery(); showMonths(); showHour();
+    showBattery(); showMonths(); showHour(); replan();
   }
   function setMode(mode) {
     state.mode = mode;
-    for (const m of ["light", "year"]) $(`mode-${m}`).setAttribute("aria-pressed", m === mode);
-    $("key-light").hidden = mode !== "light"; $("key-year").hidden = mode !== "year";
-    map.draw(state);
+    for (const m of ["light", "year", "rover"]) {
+      $(`mode-${m}`).setAttribute("aria-pressed", m === mode);
+      $(`key-${m}`).hidden = m !== mode;
+    }
+    draw(); replan();
   }
   function play(on) {
     state.playing = on;
@@ -86,6 +94,10 @@
   $("map").onclick = (e) => choose(map.cellAt(e));
   $("mode-light").onclick = () => setMode("light");
   $("mode-year").onclick = () => { play(false); setMode("year"); };
+  $("mode-rover").onclick = () => { play(false); setMode("rover"); };
+  $("map").onpointermove = (e) => { if (state.mode === "rover") rover.hover(map.cellAt(e).cell); };
+  $("map").onpointerleave = () => { if (state.mode === "rover") rover.hover(null); };
+  for (const id of ["rover-speed", "rover-battery", "rover-days"]) $(id).oninput = replan;
   $("play").onclick = () => play(!state.playing);
   $("load").oninput = showBattery;
   $("go-dark").onclick = () => { play(false); setMode("light"); setHour(state.dark.begin + Math.floor(state.dark.hours / 2)); };

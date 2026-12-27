@@ -17,11 +17,13 @@ button:hover { background: #262626; } button[aria-pressed="true"] { background: 
 #key-ramp { display: inline-block; width: 160px; height: 10px; border-radius: 3px; margin: 0 8px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 .tiles b { display: block; font-size: 23px; font-weight: 600; line-height: 1.25; }
-#load { width: 60px; background: transparent; color: var(--ink); border: 1px solid var(--axis); border-radius: 5px; padding: 2px 5px; font: inherit; }
+input[type=number] { width: 60px; background: transparent; color: var(--ink); border: 1px solid var(--axis); border-radius: 5px; padding: 2px 5px; font: inherit; }
 .plot { position: relative; } svg { width: 100%; display: block; } svg text { fill: var(--ink-2); font-size: 12px; } svg text.strong { fill: var(--ink); }
 .grid { stroke: var(--grid); } .line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; } .area { fill: var(--blue); opacity: .12; }
 .dark { fill: var(--ink); opacity: .22; } .now { stroke: var(--ink); stroke-width: 1.5; } .cross { stroke: var(--ink-2); pointer-events: none; }
 .ground { fill: #474747; } .track { fill: none; stroke: var(--ink-2); stroke-width: 1.5; } .sun { fill: #fff6df; stroke: var(--surface); stroke-width: 2; }
 #tip { position: absolute; top: 20px; transform: translateX(-50%); background: #303030; border-radius: 6px; padding: 5px 9px; font-size: 13px; pointer-events: none; white-space: nowrap; }
 table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } td, th { text-align: right; padding: 2px 16px 2px 0; } td:first-child, th:first-child { text-align: left; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin: 0 6px 0 0; } .swatch + .swatch, .swatch:not(:first-child) { margin-left: 14px; }
+#rover-big { font-size: 23px; font-weight: 600; } #rover-trip { min-height: 3em; }
 [hidden] { display: none !important; }

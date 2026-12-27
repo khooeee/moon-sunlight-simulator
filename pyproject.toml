@@ -17,3 +17,4 @@ packages = ["moonlight"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-n 8"

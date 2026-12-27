@@ -15,7 +15,18 @@ uv run python -m moonlight.page     # about a minute; writes build/moon-sunlight
 open build/moon-sunlight.html
 ```
 
-The page plays the light moving across the 50 km around the pole through one year. Click a spot to see its sunlight, longest darkness, battery size and skyline. It is one file, about 7 MB, and works offline. Use `--year` and `--height` to change the year and panel height.
+The page plays the light moving across the 50 km around the pole through one year. Click a spot to see its sunlight, longest darkness, battery size and skyline. It is one file, about 11 MB, and works offline. Use `--year` and `--height` to change the year and panel height.
+
+### Rover range
+
+Shows everywhere a solar rover can go from a spot and still get back to sunlight before its battery runs low. Set its speed, battery and trip length, then point at a place to see the trip.
+
+- The trip must end in sunlight, though not where it began, and the battery never drops below 20%.
+- It tracks how shadows move during the trip, using 250 m cells and hourly sunlight.
+- Defaults follow NASA's VIPER rover: 5.4 kWh battery, 450 W solar, 10 cm/s, slopes up to 15 degrees. Power use (220 W driving, 80 W parked) follows a University of Toronto study. VIPER was planned to average about 1 cm/s with stops, which cuts the range a lot.
+- It leaves out hills costing extra power, wheel slip, cold, boulders and radio contact with Earth. A cell counts as lit or dark as a whole, from its centre.
+
+This is a known kind of problem, not a new one. Earlier work includes Otten et al. 2015 (Carnegie Mellon) on routes that follow the sunlight, and Lamarre et al. 2023 and 2024 (Toronto), who also plan for breakdowns.
 
 ## How it works
 
@@ -50,4 +61,6 @@ Outputs are in `results/`. Rerun one with `uv run python experiments/<name>.py`.
 - [Fincannon 2007](https://ntrs.nasa.gov/citations/20070034951) and [2008](https://ntrs.nasa.gov/citations/20080045536)
 - [NASA sunlight maps](https://pgda.gsfc.nasa.gov/products/69), Mazarico et al. 2011
 - [5 m terrain](https://pgda.gsfc.nasa.gov/products/78), Barker et al. 2021
+- Rover figures: [VIPER briefing 2025](https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/documents/2025-02-13_VIPER_Updated_Technical_Briefing_Presentation-Shared.pdf), [VIPER planning 2022](https://ntrs.nasa.gov/citations/20220008301), [Lamarre et al. 2023](https://arxiv.org/abs/2307.16786)
+- Rover planning: [Otten et al. 2015](https://www.ri.cmu.edu/app/uploads/2018/01/ICRA2015_Otten_3109.pdf), [Lamarre et al. 2024](https://arxiv.org/abs/2401.08558)
 - [Wide-area LOLA terrain](https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/) and [JPL/NAIF orbit files](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/)

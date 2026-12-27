@@ -9,11 +9,22 @@
 </header>
 <main>
   <section class="card">
-    <div class="row"><button id="mode-light">Light by the hour</button><button id="mode-year">Whole year</button></div>
+    <div class="row"><button id="mode-light">Light by the hour</button><button id="mode-year">Whole year</button><button id="mode-rover">Rover range</button></div>
     <canvas id="map" width="1400" height="1400" aria-label="Map of the lunar south pole"></canvas>
     <div class="row" style="margin-top:10px"><button id="play">Play</button><input id="time" type="range" min="0" step="1" aria-label="Date and hour"><span id="when"></span></div>
     <p class="quiet" id="key-light">Warm areas are in sunlight. Dark areas are in shadow.</p>
     <p class="quiet" id="key-year">Sunlight over the year: 0%<span id="key-ramp"></span>100%</p>
+    <div id="key-rover">
+      <div class="row quiet">
+        <label>Speed <input id="rover-speed" type="number" min="1" max="20" step="1" value="10"> cm/s</label>
+        <label>Battery <input id="rover-battery" type="number" min="1" max="100" step="0.1" value="5.4"> kWh</label>
+        <label>Trip <input id="rover-days" type="number" min="1" max="14" step="1" value="3"> days</label>
+      </div>
+      <p><b id="rover-big"></b> <span id="rover-small"></span></p>
+      <p id="rover-trip"></p>
+      <p class="quiet"><i class="swatch" style="background:#338ced"></i>Can visit and get back to sunlight <i class="swatch" style="background:#00a888"></i>The same, on ground with no sun all year</p>
+      <p class="quiet">The rover leaves the chosen spot with a full battery at the date above. Point at a coloured place to see the trip: solid line out, dashed line back to sunlight. It keeps 20% of its battery, avoids slopes over 15° and has 450 W solar panels 2 m up. NASA's VIPER rover was planned to average about 1 cm/s with stops.</p>
+    </div>
     <p class="quiet">{{SPAN}} km across. The pole is in the middle and Earth is toward the top.</p>
   </section>
   <section class="card">
