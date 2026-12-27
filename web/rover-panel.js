@@ -8,14 +8,10 @@ const RoverPanel = (() => {
   };
 
   // `rover` holds skylines at panel height, which cells are gentle enough, and which ever get sun. `redraw` repaints the map.
-  function create({ size, step, suns, rover, stamp, redraw }) {
+  function create({ size, step, suns, rover, stamp, cellOf, redraw }) {
     const open = rover.slopes.map((s) => (s / 8 <= Rover.MAX_SLOPE ? 1 : 0)), hours = suns.length / 3;
     let run = 0, timer, range = null, trip = null, startHour = 0, routes = new Map();
 
-    const cellOf = (spot) => {
-      const clamp = (v) => Math.min(Math.max(Math.floor(v), 0), size - 1);
-      return clamp(size / 2 - spot.y / step) * size + clamp(spot.x / step + size / 2);
-    };
     const km = (i) => Math.hypot((i % size) - (range.start % size), Math.floor(i / size) - Math.floor(range.start / size)) * step;
     const number = (id, low, high) => Math.min(Math.max(Number($(id).value) || low, low), high);
     const say = (big, small = "") => { $("rover-big").textContent = big; $("rover-small").textContent = small; };
@@ -57,7 +53,7 @@ const RoverPanel = (() => {
       range = { ...result, battery };
       let far = range.start, count = 0, never = 0;
       range.first.forEach((k, i) => { if (k >= 0) { count++; if (!rover.lit[i]) never++; if (km(i) > km(far)) far = i; } });
-      const area = (cells) => `${Math.round(cells * step * step).toLocaleString()} km²`;
+      const area = (cells) => { const v = cells * step * step; return `${v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString()} km²`; };
       say(`${km(far).toFixed(1)} km`, `is the farthest it can go and still get back to sunlight. It can visit ${area(count)}, including ${area(never)} that gets no sun all year.`);
       range.far = far;
       show(far);
@@ -67,7 +63,6 @@ const RoverPanel = (() => {
       update(spot, hour) { clearTimeout(timer); run++; timer = setTimeout(() => calculate(spot, hour), 250); },
       hover(i) { if (range) show(i !== null && range.first[i] >= 0 ? i : range.far); },
       layer: () => ({ range, trip, lit: rover.lit }),
-      cellOf,
     };
   }
   return { create };

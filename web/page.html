@@ -9,11 +9,11 @@
 </header>
 <main>
   <section class="card">
-    <div class="row"><button id="mode-light">Light by the hour</button><button id="mode-year">Whole year</button><button id="mode-rover">Rover range</button></div>
+    <div class="row"><button id="mode-light">Light by the hour</button><button id="mode-year">Whole year</button><button id="mode-rover">Rover range</button><button id="mode-starts">Best starting spots</button></div>
     <canvas id="map" width="1400" height="1400" aria-label="Map of the lunar south pole"></canvas>
     <div class="row" style="margin-top:10px"><button id="play">Play</button><input id="time" type="range" min="0" step="1" aria-label="Date and hour"><span id="when"></span></div>
     <p class="quiet" id="key-light">Warm areas are in sunlight. Dark areas are in shadow.</p>
-    <p class="quiet" id="key-year">Sunlight over the year: 0%<span id="key-ramp"></span>100%</p>
+    <p class="quiet" id="key-year">Sunlight over the year: 0%<span class="ramp"></span>100%</p>
     <div id="key-rover">
       <div class="row quiet">
         <label>Speed <input id="rover-speed" type="number" min="1" max="20" step="1" value="10"> cm/s</label>
@@ -24,6 +24,14 @@
       <p id="rover-trip"></p>
       <p class="quiet"><i class="swatch" style="background:#338ced"></i>Can visit and get back to sunlight <i class="swatch" style="background:#00a888"></i>The same, on ground with no sun all year</p>
       <p class="quiet">The rover leaves the chosen spot with a full battery at the date above. Point at a coloured place to see the trip: solid line out, dashed line back to sunlight. It keeps 20% of its battery, avoids slopes over 15° and has 450 W solar panels 2 m up. NASA's VIPER rover was planned to average about 1 cm/s with stops.</p>
+    </div>
+    <div id="key-starts">
+      <p>Where should a slow rover start, to visit ground that gets no sun all year? That is where ice is most likely.</p>
+      <div class="row" id="starts-list"></div>
+      <p id="starts-here"></p>
+      <button id="starts-trip">See its range on that date</button>
+      <p class="quiet">Never-sunlit ground it can visit: 0<span class="ramp"></span><span id="starts-top"></span> <i class="swatch" style="background:#00a888"></i>That ground itself</p>
+      <p class="quiet">The three best scores are close, so don't read much into their order. Spots within about 6 km of the map's edge may score too low, because the map stops there. Averaged over {{DEPARTURES}} departure dates through the year. Each is a {{DAYS}}-day trip at {{SPEED}} cm/s, the average pace NASA planned for its VIPER rover, and must end in sunlight. Reaching this ground does not mean there is ice in it.</p>
     </div>
     <p class="quiet">{{SPAN}} km across. The pole is in the middle and Earth is toward the top.</p>
   </section>

@@ -13,13 +13,14 @@ from .layers import layers_for
 from .region import Region, compute_region
 from .relief import relief_png
 from .slope import cell_slopes
+from .starts import BATTERY, DAYS, EVERY_DAYS, SPEED, dark_ground, top_spots
 from .sun import sun_positions
 from .terrain import load_center
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = np.pi / 60  # horizons are stored from -3 to 3 degrees; the Sun never leaves that band here
 SPOTS = {"Shackleton rim": (-89.78, 203.8), "Ridge next to it": (-89.45, 222.7), "Shackleton crater floor": (-89.67, 129.8)}
-SCRIPTS = ["sim.js", "map.js", "charts.js", "rover.js", "rover-panel.js", "app.js"]
+SCRIPTS = ["sim.js", "map.js", "charts.js", "rover.js", "rover-panel.js", "starts-panel.js", "app.js"]
 ROVER_HEIGHT = 2.0  # metres to the middle of the rover's solar panels
 
 
@@ -49,19 +50,30 @@ def rover_data(region: Region, slopes: np.ndarray) -> dict:
             "slopes": b64(np.clip(np.ceil(slopes * 8), 0, 255).astype(np.uint8))}
 
 
+def starts_data(ground: np.ndarray, size: int, step_km: float) -> dict:
+    """Per cell: average km2 of never-sunlit ground in reach, departures that reach any, and the best departure."""
+    score = ground.mean(axis=0)
+    return {"speed": SPEED, "battery": BATTERY, "days": DAYS, "departures": [d * EVERY_DAYS * 24 for d in range(len(ground))],
+            "area": b64(score.astype("<f4")), "reached": b64((ground > 0).sum(axis=0).astype(np.uint8)),
+            "when": b64(ground.argmax(axis=0).astype(np.uint8)), "spots": top_spots(score, size, step_km)}
+
+
 def build(region: Region, rover: Region, suns: np.ndarray, year: int, height: float) -> str:
     half = region.size * region.step / 2
-    ground = load_center()
+    ground, km = load_center(), region.step / 1000
+    rover_part, packed_suns = rover_data(rover, cell_slopes(ground, rover.size, rover.step)), b64(suns.astype("<f4"))
+    best = starts_data(dark_ground(rover.size, km, rover_part, packed_suns, len(suns)), rover.size, km)
     data = {
-        "start": f"{year}-01-01T00:00:00Z", "size": region.size, "step": region.step / 1000, "nAz": region.horizons.shape[1],
+        "start": f"{year}-01-01T00:00:00Z", "size": region.size, "step": km, "nAz": region.horizons.shape[1],
         "horizons": pack_horizons(region.horizons), "yearly": b64(np.round(region.yearly * 255).astype(np.uint8)),
-        "suns": b64(suns.astype("<f4")), "relief": b64(relief_png(ground, half)),
-        "rover": rover_data(rover, cell_slopes(ground, rover.size, rover.step)),
+        "suns": packed_suns, "relief": b64(relief_png(ground, half)),
+        "rover": rover_part, "best": best,
         "spots": [spot(name, *place, height) for name, place in SPOTS.items()],
     }
     web = ROOT / "web"
     page = (web / "page.html").read_text()
     parts = {"CSS": (web / "page.css").read_text(), "YEAR": year, "HEIGHT": f"{height:g}", "SPAN": f"{2 * half / 1000:g}",
+             "DEPARTURES": len(best["departures"]), "DAYS": DAYS, "SPEED": f"{SPEED * 100:g}",
              "JS": "\n".join((web / s).read_text() for s in SCRIPTS), "DATA": json.dumps(data)}
     for key, value in parts.items():
         page = page.replace("{{" + key + "}}", str(value))
