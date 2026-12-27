@@ -1,0 +1,78 @@
+// The Moon map: terrain picture with either the light at one hour or the whole year's sunlight on top.
+const MoonMap = (() => {
+  // One blue ramp, dark for little sunlight and pale for a lot, so bright spots stand out on dark ground.
+  const RAMP = ["#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const STOPS = RAMP.map(rgb);
+
+  function rampColor(share) {
+    const p = Math.min(Math.max(share, 0), 1) * (STOPS.length - 1), i = Math.min(Math.floor(p), STOPS.length - 2);
+    return STOPS[i].map((c, k) => c + (STOPS[i + 1][k] - c) * (p - i));
+  }
+
+  function create(canvas, data) {
+    const { size, step, nAz, horizons, yearly, suns, relief } = data;
+    const ctx = canvas.getContext("2d"), span = size * step;
+    const layer = new OffscreenCanvas(size, size), lctx = layer.getContext("2d"), image = lctx.createImageData(size, size), px = image.data;
+    const cellAxes = [];
+    for (let i = 0; i < size * size; i++) cellAxes.push(Sim.axes(...centre(i)));
+
+    function centre(i) {
+      return [((i % size) + 0.5 - size / 2) * step, (size / 2 - Math.floor(i / size) - 0.5) * step];
+    }
+    const toPixel = (x, y) => [((x + span / 2) / span) * canvas.width, ((span / 2 - y) / span) * canvas.height];
+
+    function paintLight(hour) {
+      const [sx, sy, sz] = suns.subarray(3 * hour, 3 * hour + 3);
+      for (let i = 0; i < size * size; i++) {
+        const [az, el, radius] = Sim.sunAngles(cellAxes[i], sx, sy, sz);
+        const f = Sim.sunFraction(horizons, i * nAz, nAz, az, el, radius, 3);
+        px[4 * i] = 255 * f; px[4 * i + 1] = 214 * f; px[4 * i + 2] = 130 * f; // dark shade to a warm tint
+        px[4 * i + 3] = 215 - 125 * f;
+      }
+    }
+    function paintYear() {
+      for (let i = 0; i < size * size; i++) px.set([...rampColor(yearly[i] / 255), 190], 4 * i);
+    }
+
+    function dot(cx, cy, radius, color, ring, label) {
+      const u = canvas.width / 700;
+      ctx.beginPath(); ctx.arc(cx, cy, radius * u, 0, 2 * Math.PI);
+      ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2 * u; ctx.strokeStyle = ring; ctx.stroke();
+      if (!label) return;
+      ctx.font = `600 ${13 * u}px system-ui, sans-serif`;
+      const flip = cx > canvas.width * 0.7, dx = (flip ? -1 : 1) * (radius + 6) * u;
+      ctx.textAlign = flip ? "right" : "left";
+      ctx.lineWidth = 4 * u; ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.fillStyle = "#fff";
+      ctx.strokeText(label, cx + dx, cy + 4 * u);
+      ctx.fillText(label, cx + dx, cy + 4 * u);
+    }
+
+    // The Sun sits just off the map, in the direction the light comes from.
+    function drawSun(hour) {
+      const sx = suns[3 * hour], sy = suns[3 * hour + 1], n = Math.hypot(sx, sy), mid = canvas.width / 2;
+      const r = mid * 0.93; // longitude 0 is up and 90 E is right, so map x follows the Sun's y
+      dot(mid + (sy / n) * r, mid - (sx / n) * r, 10, "#fff6df", "#191919", "Sun");
+    }
+
+    function draw({ mode, hour, spot }) {
+      if (mode === "year") paintYear(); else paintLight(hour);
+      lctx.putImageData(image, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(relief, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(layer, 0, 0, canvas.width, canvas.height);
+      if (mode === "light") drawSun(hour);
+      dot(...toPixel(spot.x, spot.y), 6, "#e76624", "#fff", spot.name);
+    }
+
+    function cellAt(event) {
+      const box = canvas.getBoundingClientRect();
+      const clampCell = (v) => Math.min(Math.max(Math.floor(v * size), 0), size - 1);
+      const col = clampCell((event.clientX - box.left) / box.width), row = clampCell((event.clientY - box.top) / box.height);
+      const i = row * size + col, [x, y] = centre(i);
+      return { x, y, horizon: horizons, offset: i * nAz, nAz, yearly: yearly[i] / 255, detail: "60 m" };
+    }
+    return { draw, cellAt };
+  }
+  return { create, RAMP };
+})();

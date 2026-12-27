@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Moon sunlight</title><style>{{CSS}}</style></head>
+<body>
+<header>
+  <h1>Sunlight at the Moon's south pole</h1>
+  <p class="quiet">{{YEAR}}, for solar panels {{HEIGHT}} m above the ground. Click the map to try a spot.</p>
+  <p id="loading">Loading the map…</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row"><button id="mode-light">Light by the hour</button><button id="mode-year">Whole year</button></div>
+    <canvas id="map" width="1400" height="1400" aria-label="Map of the lunar south pole"></canvas>
+    <div class="row" style="margin-top:10px"><button id="play">Play</button><input id="time" type="range" min="0" step="1" aria-label="Date and hour"><span id="when"></span></div>
+    <p class="quiet" id="key-light">Warm areas are in sunlight. Dark areas are in shadow.</p>
+    <p class="quiet" id="key-year">Sunlight over the year: 0%<span id="key-ramp"></span>100%</p>
+    <p class="quiet">{{SPAN}} km across. The pole is in the middle and Earth is toward the top.</p>
+  </section>
+  <section class="card">
+    <div class="row" id="spots"></div>
+    <h2 id="name"></h2><p class="quiet" id="where"></p>
+    <div class="tiles">
+      <div><span class="quiet">Sunlight over the year</span><b id="average"></b></div>
+      <div><span class="quiet">Longest darkness</span><b id="darkness"></b><button id="go-dark">Show it</button></div>
+      <div><span class="quiet">Battery, fast to slow recharge</span><b id="battery"></b><label class="quiet">for <input id="load" type="number" min="0" step="0.5" value="1"> kW of steady use</label></div>
+    </div>
+    <h3>Sunlight each day</h3>
+    <div class="plot"><svg id="year" role="img" aria-label="Daily sunlight through the year"></svg><div id="tip" hidden></div></div>
+    <h3>The view from here: <span id="sun-now"></span></h3>
+    <svg id="sky" role="img" aria-label="Skyline and Sun in every direction"></svg>
+    <p class="quiet">Grey is land, stretched tall so you can see it. The dot is the Sun and the thin line is its path this lunar day.</p>
+    <details><summary class="quiet">Month by month</summary><table><thead><tr><th>Month</th><th>Sunlight</th><th>Longest darkness</th></tr></thead><tbody id="months"></tbody></table></details>
+    <p class="quiet">Batteries ignore energy losses, so real ones must be bigger. Clicked spots use 60 m terrain, which misses small bumps.</p>
+  </section>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

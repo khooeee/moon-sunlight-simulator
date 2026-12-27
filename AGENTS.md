@@ -10,6 +10,8 @@ Check command: `uv run pytest` (needs no downloaded data).
 - `moonlight/horizon.py`: terrain height angle in every direction
 - `moonlight/sun.py`, `illumination.py`: Sun position; share of its disk showing
 - `moonlight/storage.py`: battery size and longest darkness
+- `moonlight/page.py`, `region.py`, `relief.py`: build the map page; horizons for every map cell; shaded terrain picture
+- `web/`: the page itself. `sim.js` repeats the Python sunlight model, so change both together (`tests/test_page_model.py` compares them; needs Node.js)
 - `experiments/`: comparisons with published results; each writes to stdout, saved in `results/`
 
 Heights are metres above a 1,737.4 km sphere. LOLA `.img` files are in km and converted on load.

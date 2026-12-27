@@ -1,5 +1,6 @@
 """Terrain height grids in south polar stereographic coordinates (metres, true at the pole)."""
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,11 @@ class Grid:
     left: float
     top: float
     step: float
+
+    @cached_property
+    def peak(self) -> float:
+        """Highest point on the grid."""
+        return float(np.nanmax(self.z))
 
     def coarsened(self, factor: int) -> "Grid":
         """Block-average, as an older, blurrier terrain map would show it."""

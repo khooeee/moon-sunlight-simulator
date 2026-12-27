@@ -7,7 +7,7 @@ from .terrain import R_MOON, Grid
 
 
 @njit(cache=True, fastmath=True, nogil=True)
-def _march(z, left, top, step, up, north, east, r_site, start, stop, tan_max):
+def _march(z, left, top, step, up, north, east, r_site, start, stop, r_peak, tan_max):
     """Raise tan_max[a] to the steepest terrain found between start and stop metres away."""
     rows, cols = z.shape
     n_az = len(tan_max)
@@ -22,6 +22,9 @@ def _march(z, left, top, step, up, north, east, r_site, start, stop, tan_max):
         for i in range(n_steps + 1):
             theta = (start + i * step) / R_MOON
             ct, st = np.cos(theta), np.sin(theta)
+            # Even the grid's highest peak would sit below the skyline from here on, so stop looking.
+            if r_peak >= r_site and r_peak * ct - r_site <= best * r_peak * st:
+                break
             px, py, pz = ct * up[0] + st * dx, ct * up[1] + st * dy, ct * up[2] + st * dz
             k = 2 * R_MOON / (1 - pz)
             c = (k * py - left) / step - 0.5
@@ -54,6 +57,6 @@ def horizon(x: float, y: float, height: float, layers: list[tuple[Grid, float]],
     for i, (grid, reach) in enumerate(layers):
         if i < len(layers) - 1 and grid.room(x, y) < reach:
             raise ValueError(f"terrain layer {i} ends {grid.room(x, y):.0f} m from the site, short of {reach} m")
-        _march(grid.z, grid.left, grid.top, grid.step, up, north, east, r_site, near, reach, tan_max)
+        _march(grid.z, grid.left, grid.top, grid.step, up, north, east, r_site, near, reach, R_MOON + grid.peak, tan_max)
         near = reach
     return np.arctan(tan_max)
