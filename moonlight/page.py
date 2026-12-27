@@ -13,9 +13,10 @@ from .layers import layers_for
 from .region import Region, compute_region
 from .relief import relief_png
 from .slope import cell_slopes
-from .starts import BATTERY, DAYS, EVERY_DAYS, SPEED, dark_ground, top_spots
+from .starts import BATTERY, DAYS, EVERY_DAYS, SPEED, dark_ground
 from .sun import sun_positions
 from .terrain import load_center
+from .top_spots import steady_spots
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = np.pi / 60  # horizons are stored from -3 to 3 degrees; the Sun never leaves that band here
@@ -55,7 +56,7 @@ def starts_data(ground: np.ndarray, size: int, step_km: float) -> dict:
     score = ground.mean(axis=0)
     return {"speed": SPEED, "battery": BATTERY, "days": DAYS, "departures": [d * EVERY_DAYS * 24 for d in range(len(ground))],
             "area": b64(score.astype("<f4")), "reached": b64((ground > 0).sum(axis=0).astype(np.uint8)),
-            "when": b64(ground.argmax(axis=0).astype(np.uint8)), "spots": top_spots(score, size, step_km)}
+            "when": b64(ground.argmax(axis=0).astype(np.uint8)), "spots": steady_spots(ground, size, step_km)}
 
 
 def build(region: Region, rover: Region, suns: np.ndarray, year: int, height: float) -> str:

@@ -30,11 +30,12 @@ Shows everywhere a solar rover can go from a spot and still get back to sunlight
 
 ### Best starting spots
 
-Colours the map by how much ground that never gets sun a slow rover could visit from each place, and marks the three best. That ground is where ice is most likely, though reaching it doesn't mean ice is there.
+Colours the map by how much ground that never gets sun a slow rover could visit from each place. That ground is where ice is most likely, though reaching it doesn't mean ice is there.
 
-- Each score is an average over 40 departure dates, 9 days apart through the year. A trip lasts 7 days at 1 cm/s, the average pace planned for VIPER, and must end in sunlight.
-- The three spots are close, so their order is not certain. Scoring only every other date finds the same three places, to within 1 km.
-- The map stops 25 km from the pole each way, so spots within about 6 km of its edge may score too low. The first spot is one of them.
+- Each score is an average over 120 departure dates, 3 days apart through the year. A trip lasts 7 days at 1 cm/s, the average pace planned for VIPER, and must end in sunlight.
+- A date only counts if at least half the Sun is showing at the start, because the rover leaves with a full battery.
+- Only places that stay among the best when the year's months are reshuffled at random are marked. In 2027 that leaves two, near 89.4 S, 15 E and 89.5 S, 205 E. Their scores are too close to say which is better.
+- The map stops 25 km from the pole each way, so spots within about 6 km of its edge may score too low.
 - It has the same limits as Rover range. It is a way to compare places, not a landing-site study.
 
 This is a known kind of problem, not a new one. Earlier work includes Otten et al. 2015 (Carnegie Mellon) on routes that follow the sunlight, and Lamarre et al. 2023 and 2024 (Toronto), who also plan for breakdowns.

@@ -22,7 +22,7 @@ const StartsPanel = (() => {
           ? "The Sun never reaches this spot, so it isn't counted as a place to start."
           : reached
             ? `This spot: ${best.area[chosen].toFixed(2)} km² on average. It works on ${reached} of ${best.departures.length} departure dates. The best is ${date(best.departures[best.when[chosen]])}.`
-            : "This spot: a slow rover can't reach any from here and get back to sunlight.";
+            : "This spot doesn't work on any of the dates. Either it is in shadow when the rover would leave, or the rover can't reach this ground and get back to sunlight.";
         $("starts-trip").hidden = !reached;
         best.spots.forEach((cell, n) => $("starts-list").children[n].setAttribute("aria-pressed", cell === chosen));
       },

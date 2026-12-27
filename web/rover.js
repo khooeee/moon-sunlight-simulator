@@ -141,6 +141,6 @@ const Rover = (() => {
     }
     return { first, charge, route, dt, last, start };
   }
-  return { MAX_SLOPE, RESERVE, SOLAR, PARKED, drivingPower, stepHours, lightFrames, survey, problemAt, explore, plan };
+  return { NEVER, MAX_SLOPE, RESERVE, SOLAR, PARKED, drivingPower, stepHours, lightFrames, survey, problemAt, explore, plan };
 })();
 if (typeof module !== "undefined") module.exports = Rover;
